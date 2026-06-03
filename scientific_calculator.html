@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scientific Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --panel: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #0f172a, #111827);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 2rem; }
+    .subtitle { margin: 0; color: var(--muted); }
+    .card {
+      background: rgba(17,24,39,0.9);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.25);
+      margin-bottom: 18px;
+    }
+    .display {
+      width: 100%;
+      min-height: 84px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 1.5rem;
+      padding: 16px;
+      resize: none;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button, select, input {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 1rem;
+    }
+    button { cursor: pointer; transition: transform .08s ease, background .2s ease; }
+    button:hover { background: #273244; }
+    button:active { transform: scale(0.98); }
+    .accent { background: var(--accent); color: #082f49; font-weight: bold; }
+    .good { background: var(--accent2); color: #052e16; font-weight: bold; }
+    .danger { background: var(--danger); color: white; font-weight: bold; }
+    .wide { grid-column: span 2; }
+    .full { grid-column: 1 / -1; }
+    .tiny { color: var(--muted); font-size: 0.95rem; margin-top: 8px; }
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+    }
+    .history {
+      white-space: pre-wrap;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 230px;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 860px) {
+      .two { grid-template-columns: 1fr; }
+      .row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">
+      <div>
+        <h1>Scientific Calculator</h1>
+        <p class="subtitle">A browser-based calculator for arithmetic, trig, logs, powers, roots, and more.</p>
+      </div>
+      <div>
+        <select id="angleMode">
+          <option value="deg">Degrees</option>
+          <option value="rad">Radians</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <textarea id="display" class="display" placeholder="Enter expression here..."></textarea>
+      <div class="tiny">Examples: <code>sin(30)</code>, <code>sqrt(49)</code>, <code>log(100)</code>, <code>5^3</code>, <code>factorial(5)</code></div>
+
+      <div class="controls">
+        <button class="danger" onclick="clearDisplay()">C</button>
+        <button onclick="backspace()">⌫</button>
+        <button onclick="insertText('(')">(</button>
+        <button onclick="insertText(')')">)</button>
+      </div>
+
+      <div class="row">
+        <button onclick="insertText('7')">7</button>
+        <button onclick="insertText('8')">8</button>
+        <button onclick="insertText('9')">9</button>
+        <button onclick="insertText('/')">÷</button>
+
+        <button onclick="insertText('4')">4</button>
+        <button onclick="insertText('5')">5</button>
+        <button onclick="insertText('6')">6</button>
+        <button onclick="insertText('*')">×</button>
+
+        <button onclick="insertText('1')">1</button>
+        <button onclick="insertText('2')">2</button>
+        <button onclick="insertText('3')">3</button>
+        <button onclick="insertText('-')">−</button>
+
+        <button onclick="insertText('0')">0</button>
+        <button onclick="insertText('.')">.</button>
+        <button onclick="insertText('+')">+</button>
+        <button class="accent" onclick="calculate()">=</button>
+
+        <button onclick="insertText('sin(')">sin</button>
+        <button onclick="insertText('cos(')">cos</button>
+        <button onclick="insertText('tan(')">tan</button>
+        <button onclick="insertText('^')">xʸ</button>
+
+        <button onclick="insertText('sqrt(')">√</button>
+        <button onclick="insertText('log(')">log</button>
+        <button onclick="insertText('ln(')">ln</button>
+        <button onclick="insertText('factorial(')">n!</button>
+
+        <button onclick="insertText('asin(')">asin</button>
+        <button onclick="insertText('acos(')">acos</button>
+        <button onclick="insertText('atan(')">atan</button>
+        <button onclick="insertText('pi')">π</button>
+
+        <button onclick="insertText('e')">e</button>
+        <button onclick="insertText('abs(')">abs</button>
+        <button onclick="insertText('exp(')">exp</button>
+        <button onclick="insertText('pow(')">pow</button>
+
+        <button class="good full" onclick="calculate()">Calculate</button>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h2 style="margin-top:0">Result</h2>
+        <div id="result" style="font-size:1.4rem; min-height: 2rem;">Ready</div>
+        <p class="tiny">Supported functions are evaluated in JavaScript and mapped to scientific calculator operations.</p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0">History</h2>
+        <div id="history" class="history"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const resultEl = document.getElementById('result');
+    const historyEl = document.getElementById('history');
+    const angleMode = document.getElementById('angleMode');
+    const history = [];
+
+    function insertText(text) {
+      const start = display.selectionStart ?? display.value.length;
+      const end = display.selectionEnd ?? display.value.length;
+      display.value = display.value.slice(0, start) + text + display.value.slice(end);
+      display.focus();
+      display.selectionStart = display.selectionEnd = start + text.length;
+    }
+
+    function clearDisplay() {
+      display.value = '';
+      resultEl.textContent = 'Ready';
+    }
+
+    function backspace() {
+      const start = display.selectionStart ?? display.value.length;
+      const end = display.selectionEnd ?? display.value.length;
+
+      if (start !== end) {
+        display.value = display.value.slice(0, start) + display.value.slice(end);
+        display.focus();
+        display.selectionStart = display.selectionEnd = start;
+        return;
+      }
+
+      if (start > 0) {
+        display.value = display.value.slice(0, start - 1) + display.value.slice(end);
+        display.focus();
+        display.selectionStart = display.selectionEnd = start - 1;
+      }
+    }
+
+    function factorial(n) {
+      if (!Number.isFinite(n) || n < 0 || Math.floor(n) !== n) throw new Error('factorial requires a non-negative integer');
+      let r = 1;
+      for (let i = 2; i <= n; i++) r *= i;
+      return r;
+    }
+
+    function degToRad(x) {
+      return x * Math.PI / 180;
+    }
+
+    function preprocess(expr) {
+      return expr
+        .replace(/\^/g, '**')
+        .replace(/\bpi\b/gi, 'Math.PI')
+        .replace(/\be\b/g, 'Math.E')
+        .replace(/\babs\(/g, 'Math.abs(')
+        .replace(/\bsqrt\(/g, 'Math.sqrt(')
+        .replace(/\blog\(/g, 'Math.log10(')
+        .replace(/\bln\(/g, 'Math.log(')
+        .replace(/\bexp\(/g, 'Math.exp(')
+        .replace(/\bpow\(/g, 'Math.pow(')
+        .replace(/\bfactorial\(/g, 'factorial(')
+        .replace(/\basin\(/g, 'asin(')
+        .replace(/\bacos\(/g, 'acos(')
+        .replace(/\batan\(/g, 'atan(')
+        .replace(/\bsin\(/g, 'sin(')
+        .replace(/\bcos\(/g, 'cos(')
+        .replace(/\btan\(/g, 'tan(');
+    }
+
+    function calculate() {
+      try {
+        const expr = display.value.trim();
+        if (!expr) {
+          resultEl.textContent = 'Enter an expression.';
+          return;
+        }
+
+        const processed = preprocess(expr);
+        const isDeg = angleMode.value === 'deg';
+
+        const sin = x => Math.sin(isDeg ? degToRad(x) : x);
+        const cos = x => Math.cos(isDeg ? degToRad(x) : x);
+        const tan = x => Math.tan(isDeg ? degToRad(x) : x);
+        const asin = x => isDeg ? (Math.asin(x) * 180 / Math.PI) : Math.asin(x);
+        const acos = x => isDeg ? (Math.acos(x) * 180 / Math.PI) : Math.acos(x);
+        const atan = x => isDeg ? (Math.atan(x) * 180 / Math.PI) : Math.atan(x);
+
+        // eslint-disable-next-line no-new-func
+        const fn = new Function('sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'factorial', `return (${processed});`);
+        const value = fn(sin, cos, tan, asin, acos, atan, factorial);
+
+        if (typeof value !== 'number' || Number.isNaN(value)) throw new Error('Invalid expression');
+
+        resultEl.textContent = String(value);
+        history.unshift(`${expr} = ${value}`);
+        historyEl.textContent = history.slice(0, 12).join('\n');
+      } catch (err) {
+        resultEl.textContent = 'Error: ' + (err.message || 'Invalid input');
+      }
+    }
+
+    display.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        calculate();
+      }
+    });
+  </script>
+</body>
+</html>
